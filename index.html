@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧课堂助手 - 教师课堂管理工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <button class="theme-toggle" id="theme-toggle" title="切换深色/浅色模式">&#9790;</button>
+        <h1>智慧课堂助手</h1>
+        <p class="subtitle">让课堂管理更轻松、更高效</p>
+        <div class="shortcut-hint">快捷键：<kbd>1</kbd>积分 <kbd>2</kbd>点名 <kbd>3</kbd>记录 <kbd>4</kbd>计时 <kbd>空格</kbd>点名/计时 <kbd>D</kbd>深色模式</div>
+    </header>
+
+    <!-- 快捷键弹窗 -->
+    <div class="key-toast" id="key-toast"></div>
+
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="groups">
+            <span class="tab-icon">&#9733;</span>
+            <span>小组积分</span>
+        </button>
+        <button class="tab-btn" data-tab="picker">
+            <span class="tab-icon">&#9899;</span>
+            <span>随机点名</span>
+        </button>
+        <button class="tab-btn" data-tab="records">
+            <span class="tab-icon">&#9998;</span>
+            <span>行为记录</span>
+        </button>
+        <button class="tab-btn" data-tab="timer">
+            <span class="tab-icon">&#9202;</span>
+            <span>课堂计时</span>
+        </button>
+    </nav>
+
+    <main>
+        <!-- 小组积分模块 -->
+        <section id="groups" class="tab-content active">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>小组管理</h2>
+                    <div class="score-step-control">
+                        <span>每次加减</span>
+                        <button class="step-btn" data-step="1">1</button>
+                        <button class="step-btn active" data-step="2">2</button>
+                        <button class="step-btn" data-step="5">5</button>
+                        <button class="step-btn" data-step="10">10</button>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="group-name-input" placeholder="输入小组名称，按回车添加" maxlength="20">
+                    <button id="add-group-btn" class="btn btn-primary">添加小组</button>
+                </div>
+                <div id="groups-container" class="groups-grid"></div>
+                <div class="section-divider"></div>
+                <h3>积分排行榜</h3>
+                <div id="leaderboard" class="leaderboard"></div>
+                <button id="reset-scores-btn" class="btn btn-danger btn-small">重置所有积分</button>
+            </div>
+        </section>
+
+        <!-- 随机点名模块 -->
+        <section id="picker" class="tab-content">
+            <div class="panel">
+                <h2>随机点名</h2>
+                <div class="picker-display" id="picker-display">
+                    <div class="picker-spotlight"></div>
+                    <div class="picker-slot-window">
+                        <div class="picker-slot-track" id="picker-slot-track">
+                            <div class="picker-slot-item picker-placeholder">点击下方按钮 或 按空格键</div>
+                        </div>
+                    </div>
+                    <div class="picker-result-final" id="picker-result-final"></div>
+                </div>
+                <div class="picker-controls">
+                    <input type="number" id="pick-count" min="1" max="10" value="1" title="抽取人数">
+                    <span>人</span>
+                    <button id="pick-btn" class="btn btn-accent btn-xlarge">开始点名</button>
+                </div>
+                <div class="section-divider"></div>
+                <details class="student-manage">
+                    <summary>管理学生名单 (<span id="student-count">0</span>人)</summary>
+                    <div class="details-content">
+                        <div class="input-row">
+                            <input type="text" id="student-name-input" placeholder="输入学生姓名" maxlength="20">
+                            <button id="add-student-btn" class="btn btn-primary">添加</button>
+                        </div>
+                        <div class="input-row">
+                            <textarea id="batch-student-input" placeholder="批量添加：每行一个学生姓名" rows="3"></textarea>
+                            <button id="batch-add-btn" class="btn btn-secondary">批量添加</button>
+                        </div>
+                        <div id="student-list" class="student-tags"></div>
+                        <button id="clear-students-btn" class="btn btn-danger btn-small">清空名单</button>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- 行为记录模块 -->
+        <section id="records" class="tab-content">
+            <div class="panel">
+                <h2>快速记录</h2>
+                <div class="quick-record">
+                    <input type="text" id="record-student" placeholder="学生姓名" maxlength="20" class="quick-record-name">
+                    <input type="text" id="record-detail" placeholder="内容（可选，如：积极回答问题）" maxlength="100" class="quick-record-detail">
+                    <div class="quick-record-actions">
+                        <button class="btn btn-quick-praise" data-type="praise">表扬</button>
+                        <button class="btn btn-quick-warning" data-type="warning">提醒</button>
+                        <button class="btn btn-quick-note" data-type="note">备注</button>
+                    </div>
+                </div>
+                <div class="section-divider"></div>
+                <div class="records-header">
+                    <h2>记录列表 <span class="record-stats" id="record-stats"></span></h2>
+                    <div class="filter-row">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="praise">表扬</button>
+                        <button class="filter-btn" data-filter="warning">提醒</button>
+                        <button class="filter-btn" data-filter="note">备注</button>
+                    </div>
+                </div>
+                <div class="records-toolbar">
+                    <input type="text" id="record-search" placeholder="搜索学生姓名..." class="record-search-input">
+                    <div class="batch-actions" id="batch-actions">
+                        <label class="select-all-label">
+                            <input type="checkbox" id="select-all-checkbox"> 全选
+                        </label>
+                        <button id="batch-delete-btn" class="btn btn-danger btn-small" style="margin-top:0">删除选中 (<span id="selected-count">0</span>)</button>
+                    </div>
+                </div>
+                <div id="records-list" class="records-list"></div>
+                <button id="clear-records-btn" class="btn btn-danger btn-small">清空所有记录</button>
+            </div>
+        </section>
+
+        <!-- 课堂计时模块 -->
+        <section id="timer" class="tab-content">
+            <div class="panel">
+                <h2>课堂计时器</h2>
+                <div class="timer-display" id="timer-display">
+                    <div class="timer-progress" id="timer-progress"></div>
+                    <div class="timer-numbers">
+                        <span id="timer-minutes">05</span>
+                        <span class="timer-colon">:</span>
+                        <span id="timer-seconds">00</span>
+                    </div>
+                    <div class="timer-label" id="timer-label">就绪</div>
+                </div>
+                <div class="timer-presets">
+                    <button class="preset-btn" data-time="60">1分钟</button>
+                    <button class="preset-btn" data-time="180">3分钟</button>
+                    <button class="preset-btn active" data-time="300">5分钟</button>
+                    <button class="preset-btn" data-time="600">10分钟</button>
+                    <button class="preset-btn" data-time="900">15分钟</button>
+                </div>
+                <div class="input-row timer-custom">
+                    <input type="number" id="custom-minutes" min="0" max="99" value="5" placeholder="分">
+                    <span>分</span>
+                    <input type="number" id="custom-seconds" min="0" max="59" value="0" placeholder="秒">
+                    <span>秒</span>
+                    <button id="set-timer-btn" class="btn btn-secondary">设置</button>
+                </div>
+                <div class="timer-controls">
+                    <button id="start-timer-btn" class="btn btn-accent btn-xlarge">开始计时</button>
+                    <button id="pause-timer-btn" class="btn btn-secondary btn-large" disabled>暂停</button>
+                    <button id="reset-timer-btn" class="btn btn-danger btn-large">重置</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 浮动分数动画容器 -->
+    <div id="float-score-container"></div>
+
+    <footer>
+        <p>智慧课堂助手 &copy; 2026 | 专为教师设计的课堂管理工具</p>
+    </footer>
+
+    <!-- 时间到提示音 -->
+    <audio id="alarm-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdG2MkZCLgHRxeYONkpGLgnp1eYSPk5KKgXZydH2IjZKQi4Z/e36Ej5WUkIiCfHyAh42SkI2IhIB+gYaLjo+OjIqHhYSEhomLjI2MjIuKiYmJioqLi4uLi4uKiomJiYmJiomJiYmJiYmJiYqKioqKiouLi4uLi4uLi4yMjIyMjIyMjIyMjI2NjY2NjY6Ojo6Ojo+Pj4+Pj5CQkJCQkJGRkZGRkZKSkpKSkpOTk5OTk5OTlJSUlJSUlJSUlJSVlZWVlZWVlZWVlZWVlZaWlpaWlpaWlpaWlpaWl5eXl5eXl5eXl5eXl5eXmJiYmJiYmJiYmJiYmJmZmZmZmZmZmZmZmZmZmpqampqampqampqampqbm5ubm5ubm5ubm5ubm5ycnJycnJycnJycnJycnZ2dnZ2dnZ2dnZ2dnZ2enp6enp6enp6enp6enp+fn5+fn5+fn5+fn5+fn6CgoKCgoKCgoKCgoKChoaGhoaGhoaGhoaGhoaKioqKioqKioqKioqKio6Ojo6Ojo6Ojo6Ojo6SkpKSkpKSkpKSkpKSkpaWlpaWlpaWlpaWlpaampqampqampqampqampreXl5SUkIiAdnJyfIeLkpCLhX97fIGGi46Qj42LiIaEhIaIiouMjIyLioqJiYqKi4uLi4uLioqJiYmJiYqJiYmJiYmJiYqKioqKiouLi4uLi4uLi4yMjIyMjIyMjIyMjI2NjY2NjY6Ojo6Ojo+Pj4+Pj5CQkJCQkJGRkZGRkQ==" type="audio/wav">
+    </audio>
+
+    <script src="app.js"></script>
+</body>
+</html>
